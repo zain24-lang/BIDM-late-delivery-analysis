@@ -1,0 +1,81 @@
+================================================================================
+STAGE 2: DATA WAREHOUSE ARCHITECTURE & ETL DOCUMENTATION
+Project: E-Commerce Business Intelligence & Data Mining (Olist Dataset)
+================================================================================
+
+1. DATA WAREHOUSE ARCHITECTURE (STAR SCHEMA)
+--------------------------------------------------------------------------------
+We designed a relational Star Schema implemented in Microsoft SQL Server (olistDW).
+The architecture consists of one central Fact table surrounded by five Dimension tables:
+
+- Fact_Sales (Grain: 1 row per product item inside an order)
+  Contains 112,650 rows. Stores transactional measures: price, freight_value, 
+  total_item_value, quantity (1), review_score, delivery_days, delay_days, is_late,
+  and is_delivered flag.
+
+- Dim_Date (774 rows):
+  Continuous calendar from 2016-09-04 to 2018-10-17.
+  Hierarchy: Year -> Quarter -> Month -> Day
+  Attributes: full_date, year, quarter, quarter_label, month, month_name, day, 
+  day_of_week, is_weekend.
+
+- Dim_Product (32,951 rows):
+  Hierarchy: category_name -> product_id
+  Attributes: category_name (English), category_name_pt, product dimensions, weight, photos.
+
+- Dim_Customer (96,096 unique customers):
+  Built using customer_unique_id (resolving the per-order duplication trap).
+  Attributes: customer_unique_id, customer_zip_code_prefix, customer_city, customer_state.
+
+- Dim_Seller (3,095 sellers):
+  Attributes: seller_id, seller_zip_code_prefix, seller_city, seller_state.
+
+- Dim_Location (19,173 unique zip codes):
+  Hierarchy: country (Brazil) -> state -> city -> zip_code_prefix
+  Attributes: zip_code_prefix, city, state, country, lat, lng.
+
+
+2. KEY CLEANING & TRANSFORMATION DECISIONS
+--------------------------------------------------------------------------------
+1. Customer ID Resolution:
+   In raw Olist data, 'customer_id' is generated anew for every order (99,441 rows),
+   while 'customer_unique_id' represents actual people (96,096 unique individuals).
+   We built Dim_Customer around customer_unique_id, keeping each customer's most 
+   recent address. This ensures customer retention rate, repeat purchase frequency, 
+   and CLV metrics in Stage 1/5 are accurate.
+
+2. Zero-Padding Zip Codes:
+   Brazilian postal codes were converted to 5-digit strings using leading zeros (zfill(5)),
+   preventing numeric truncation (e.g., '01001' becoming '1001').
+
+3. Geolocation & Complete Location Keys:
+   Dim_Location combined zip prefixes from geolocation_zip.csv along with unique zips 
+   from customer and seller tables. This guaranteed 100% referential integrity with 
+   zero missing location keys.
+
+4. Preventing Order Duplication (Payments & Reviews):
+   Orders with multiple payment rows or multiple reviews were aggregated to the 
+   order level before joining to Fact_Sales. This prevented row explosion and 
+   prevented inflating revenue totals.
+
+5. Preserving Non-Delivered Orders:
+   Non-delivered orders (canceled, unavailable, shipped) were retained in Fact_Sales
+   with an 'is_delivered' binary flag (1 for delivered, 0 otherwise). This allows 
+   Stage 1 KPIs to measure completed revenue (is_delivered = 1) while retaining 
+   cancellations for Churn/Classification modeling in Stage 5.
+
+
+3. QUALITY & VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+- Total Price Verification:
+  Raw CSV sum: 13,591,643.70  |  DW Fact_Sales sum: 13,591,643.70  |  Match: TRUE
+
+- Total Freight Verification:
+  Raw CSV sum: 2,251,909.54   |  DW Fact_Sales sum: 2,251,909.54   |  Match: TRUE
+
+- Referential Integrity (Orphan Keys Test):
+  * Missing Date Keys     : 0 (Pass)
+  * Missing Product Keys  : 0 (Pass)
+  * Missing Customer Keys : 0 (Pass)
+  * Missing Seller Keys   : 0 (Pass)
+  * Missing Location Keys : 0 (Pass)
