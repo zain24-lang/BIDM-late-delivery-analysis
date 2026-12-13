@@ -306,3 +306,52 @@ FROM ranked
 WHERE rn <= 3
 ORDER BY region, rn;
 GO
+
+-- =====================================================================
+-- Q15 - Seller performance: late rate and average review score by seller
+-- NEW in this revision. NOT EXECUTED against olistDW: the query is written
+-- and reviewed, but its result has not been produced, so no seller-level
+-- number is quoted in the report or the dashboards until it is run.
+-- Expected result: at most 10 rows, one per seller with 50+ orders, with
+-- orders, late_orders, late_rate_pct, avg_review_score and worst_rank.
+-- Change the final ORDER BY to ASC to get the ten best sellers instead.
+-- =====================================================================
+WITH ord AS (
+    SELECT order_id,
+           MAX(seller_key)                 AS seller_key,
+           MAX(is_late)                    AS is_late,
+           MAX(CASE WHEN is_delivered = 1 THEN 1 ELSE 0 END) AS is_delivered
+    FROM dbo.Fact_Sales
+    GROUP BY order_id
+),
+seller_orders AS (
+    SELECT o.order_id, s.seller_id, s.seller_state, o.is_late
+    FROM ord AS o
+    JOIN dbo.Dim_Seller AS s ON s.seller_key = o.seller_key
+    WHERE o.is_late IS NOT NULL
+),
+seller_agg AS (
+    SELECT seller_id,
+           seller_state,
+           COUNT(*)                                              AS orders,
+           SUM(is_late)                                          AS late_orders,
+           CAST(100.0 * SUM(is_late) / COUNT(*) AS DECIMAL(5,2)) AS late_rate_pct
+    FROM seller_orders
+    GROUP BY seller_id, seller_state
+    HAVING COUNT(*) >= 50
+),
+seller_reviews AS (
+    SELECT s.seller_id,
+           CAST(AVG(1.0 * r.review_score) AS DECIMAL(3,2))        AS avg_review_score
+    FROM seller_orders AS s
+    JOIN dbo.Order_Review AS r ON r.order_id = s.order_id
+    GROUP BY s.seller_id
+)
+SELECT TOP (10)
+       a.seller_id, a.seller_state, a.orders, a.late_orders, a.late_rate_pct,
+       v.avg_review_score,
+       RANK() OVER (ORDER BY a.late_rate_pct DESC)                AS worst_rank
+FROM seller_agg AS a
+LEFT JOIN seller_reviews AS v ON v.seller_id = a.seller_id
+ORDER BY a.late_rate_pct DESC, a.orders DESC;
+GO
