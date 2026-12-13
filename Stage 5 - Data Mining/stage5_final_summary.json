@@ -1,0 +1,82 @@
+{
+  "selected_k": 3,
+  "kmeans_silhouette_sample": 0.34832131591231125,
+  "decision_tree_test_metrics": {
+    "model": "Decision Tree Classifier",
+    "target": "is_late (1=late, 0=not late)",
+    "features": [
+      "customer_state",
+      "n_items",
+      "n_sellers",
+      "items_value",
+      "freight_value",
+      "freight_share",
+      "payment_value",
+      "max_installments",
+      "main_payment_type",
+      "purchase_dow"
+    ],
+    "excluded_to_avoid_leakage": [
+      "order_id",
+      "customer_unique_id",
+      "is_late",
+      "delivery_days",
+      "delay_days",
+      "review_score",
+      "is_unhappy",
+      "purchase_hour"
+    ],
+    "best_max_depth": 4,
+    "best_min_samples_leaf": 100,
+    "threshold": 0.5,
+    "test_rows": 19165,
+    "late_rate_test": 0.06657970258283329,
+    "accuracy": 0.6463866423167232,
+    "precision_late": 0.10120342177758446,
+    "recall_late": 0.5470219435736677,
+    "f1_late": 0.1708063134711856,
+    "roc_auc": 0.6107295274884779,
+    "confusion_matrix_labels_0_1": [
+      [
+        11690,
+        6199
+      ],
+      [
+        578,
+        698
+      ]
+    ]
+  },
+  "association_summary": {
+    "method": "Apriori-style frequent 1-itemsets and 2-itemsets / pair-derived association rules",
+    "transaction_count": 98666,
+    "unique_categories": 74,
+    "orders_with_2plus_distinct_categories": 786,
+    "share_orders_with_2plus_categories": 0.00796627004236515,
+    "min_pair_count": 5,
+    "observed_category_pairs": 262,
+    "rules_generated": 82,
+    "note": "Category-level baskets are sparse; rules are exploratory. No 3+ itemsets are claimed."
+  },
+  "source_files": [
+    "Fact_Sales.csv",
+    "Dim_Product.csv",
+    "Dim_Customer.csv",
+    "Dim_Date.csv",
+    "Dim_Location.csv",
+    "Dim_Seller.csv",
+    "customer_features.csv",
+    "order_model_table.csv"
+  ],
+  "interpretation_and_limitations": {
+    "kmeans": "Moderate separation (sample silhouette 0.3483); segments are descriptive.",
+    "decision_tree": "Weak baseline: precision 0.101, recall 0.547, ROC-AUC 0.611; not production-ready.",
+    "association": "Sparse category baskets: only 0.80% of orders have 2+ categories; rules exploratory."
+  },
+  "business_recommendations": [
+    "Investigate delivery experience for Cluster 1.",
+    "Test retention campaigns for Cluster 2.",
+    "Use late-delivery predictions only as an academic baseline pending improvement.",
+    "Validate category cross-sell hypotheses with controlled experiments."
+  ]
+}

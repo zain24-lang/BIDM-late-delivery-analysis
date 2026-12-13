@@ -1,0 +1,13 @@
+{
+  "customer_segments": [
+    "Cluster 1 has higher average monetary value but the lowest average review and longest average delivery time; investigate service and delivery issues.",
+    "Cluster 2 has the highest average purchase frequency and relatively high monetary value; test retention/loyalty campaigns."
+  ],
+  "late_delivery_model": "The classifier has low precision and modest ROC-AUC; treat as an academic baseline, not an automated operational alert.",
+  "association_analysis": "Only a small share of orders contains multiple distinct categories; treat category rules as exploratory hypotheses and validate with controlled experiments.",
+  "limitations": [
+    "K-Means clusters are descriptive and cluster IDs are arbitrary.",
+    "Late-delivery prediction is affected by class imbalance and has low precision.",
+    "Category-level baskets are sparse; only pair-level rules are reported."
+  ]
+}

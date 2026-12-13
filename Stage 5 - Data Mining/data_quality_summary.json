@@ -1,0 +1,50 @@
+{
+  "Fact_Sales.csv": {
+    "rows": 112650,
+    "columns": 20,
+    "duplicate_rows": 0,
+    "missing_cells": 8304
+  },
+  "Dim_Product.csv": {
+    "rows": 32951,
+    "columns": 9,
+    "duplicate_rows": 0,
+    "missing_cells": 618
+  },
+  "Dim_Customer.csv": {
+    "rows": 96096,
+    "columns": 5,
+    "duplicate_rows": 0,
+    "missing_cells": 0
+  },
+  "Dim_Date.csv": {
+    "rows": 774,
+    "columns": 10,
+    "duplicate_rows": 0,
+    "missing_cells": 0
+  },
+  "Dim_Location.csv": {
+    "rows": 19173,
+    "columns": 7,
+    "duplicate_rows": 0,
+    "missing_cells": 326
+  },
+  "Dim_Seller.csv": {
+    "rows": 3095,
+    "columns": 5,
+    "duplicate_rows": 0,
+    "missing_cells": 0
+  },
+  "customer_features.csv": {
+    "rows": 94983,
+    "columns": 10,
+    "duplicate_rows": 0,
+    "missing_cells": 2317
+  },
+  "order_model_table.csv": {
+    "rows": 95824,
+    "columns": 18,
+    "duplicate_rows": 0,
+    "missing_cells": 0
+  }
+}
